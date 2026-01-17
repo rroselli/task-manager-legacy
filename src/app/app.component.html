@@ -1,0 +1,264 @@
+<div class="container">
+  <h1>{{ title }}</h1>
+
+  <!-- Filtri per priorità -->
+  <div class="filtri-priorita">
+    <h3>Filtra per priorità:</h3>
+    <div class="filtri-buttons">
+      <button
+        (click)="setFiltroPriorita(null)"
+        [class.active]="filtroPriorita === null"
+        class="btn-filtro"
+      >
+        Tutte
+      </button>
+      <button
+        (click)="setFiltroPriorita('alta')"
+        [class.active]="filtroPriorita === 'alta'"
+        class="btn-filtro priorita-alta"
+      >
+        Alta
+      </button>
+      <button
+        (click)="setFiltroPriorita('media')"
+        [class.active]="filtroPriorita === 'media'"
+        class="btn-filtro priorita-media"
+      >
+        Media
+      </button>
+      <button
+        (click)="setFiltroPriorita('bassa')"
+        [class.active]="filtroPriorita === 'bassa'"
+        class="btn-filtro priorita-bassa"
+      >
+        Bassa
+      </button>
+    </div>
+  </div>
+
+  <!-- Form per aggiungere nuova task -->
+  <div class="add-task-form" style="margin-bottom: 20px">
+    <input
+      type="text"
+      [(ngModel)]="newTaskTitle"
+      placeholder="Titolo attività"
+      class="input-field"
+    />
+    <input
+      type="text"
+      [(ngModel)]="newTaskDesc"
+      placeholder="Descrizione"
+      class="input-field"
+    />
+    <select [(ngModel)]="newTaskPriorita" class="input-field select-priorita">
+      <option value="alta">Alta</option>
+      <option value="media">Media</option>
+      <option value="bassa">Bassa</option>
+    </select>
+    <button (click)="onAddTask()" class="btn-add">Aggiungi Attività</button>
+  </div>
+
+  <!-- Container per i 3 stati -->
+  <div class="task-containers">
+    <!-- To Do -->
+    <div class="task-column">
+      <h2>Da Fare</h2>
+      <div class="task-list">
+        <div *ngIf="getTasksByStato('todo').length === 0" class="empty-message">
+          Nessuna attività da fare
+        </div>
+
+        <div
+          *ngFor="let task of getTasksByStato('todo')"
+          class="task-item"
+          [ngClass]="getPrioritaClass(task.priorita)"
+        >
+          <div *ngIf="editingTaskId !== task.i" class="task-content">
+            <div class="task-info">
+              <h3>{{ task.t }}</h3>
+              <p>{{ task.d }}</p>
+              <span class="priorita-badge">Priorità: {{ task.priorita }}</span>
+            </div>
+          </div>
+
+          <!-- Form di modifica -->
+          <div *ngIf="editingTaskId === task.i" class="edit-form">
+            <input
+              type="text"
+              [(ngModel)]="editTaskTitle"
+              class="input-field"
+              placeholder="Titolo"
+            />
+            <input
+              type="text"
+              [(ngModel)]="editTaskDesc"
+              class="input-field"
+              placeholder="Descrizione"
+            />
+            <select
+              [(ngModel)]="editTaskPriorita"
+              class="input-field select-priorita"
+            >
+              <option value="alta">Alta</option>
+              <option value="media">Media</option>
+              <option value="bassa">Bassa</option>
+            </select>
+            <div class="edit-buttons">
+              <button (click)="saveEdit()" class="btn-save">Salva</button>
+              <button (click)="cancelEdit()" class="btn-cancel">Annulla</button>
+            </div>
+          </div>
+
+          <div class="task-actions">
+            <button
+              *ngIf="editingTaskId !== task.i"
+              (click)="startEdit(task)"
+              class="btn-edit"
+            >
+              Modifica
+            </button>
+            <button
+              *ngIf="editingTaskId !== task.i"
+              (click)="changeStato(task.i, 'in-corso')"
+              class="btn-in-corso"
+            >
+              Inizia
+            </button>
+            <button
+              *ngIf="editingTaskId !== task.i"
+              (click)="onDelete(task.i)"
+              class="btn-delete"
+            >
+              Elimina
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- In Corso -->
+    <div class="task-column">
+      <h2>In Corso</h2>
+      <div class="task-list">
+        <div
+          *ngIf="getTasksByStato('in-corso').length === 0"
+          class="empty-message"
+        >
+          Nessuna attività in corso
+        </div>
+
+        <div
+          *ngFor="let task of getTasksByStato('in-corso')"
+          class="task-item"
+          [ngClass]="getPrioritaClass(task.priorita)"
+        >
+          <div *ngIf="editingTaskId !== task.i" class="task-content">
+            <div class="task-info">
+              <h3>{{ task.t }}</h3>
+              <p>{{ task.d }}</p>
+              <span class="priorita-badge">Priorità: {{ task.priorita }}</span>
+            </div>
+          </div>
+
+          <!-- Form di modifica -->
+          <div *ngIf="editingTaskId === task.i" class="edit-form">
+            <input
+              type="text"
+              [(ngModel)]="editTaskTitle"
+              class="input-field"
+              placeholder="Titolo"
+            />
+            <input
+              type="text"
+              [(ngModel)]="editTaskDesc"
+              class="input-field"
+              placeholder="Descrizione"
+            />
+            <select
+              [(ngModel)]="editTaskPriorita"
+              class="input-field select-priorita"
+            >
+              <option value="alta">Alta</option>
+              <option value="media">Media</option>
+              <option value="bassa">Bassa</option>
+            </select>
+            <div class="edit-buttons">
+              <button (click)="saveEdit()" class="btn-save">Salva</button>
+              <button (click)="cancelEdit()" class="btn-cancel">Annulla</button>
+            </div>
+          </div>
+
+          <div class="task-actions">
+            <button
+              *ngIf="editingTaskId !== task.i"
+              (click)="startEdit(task)"
+              class="btn-edit"
+            >
+              Modifica
+            </button>
+            <button
+              *ngIf="editingTaskId !== task.i"
+              (click)="changeStato(task.i, 'todo')"
+              class="btn-todo"
+            >
+              Riporta a Da Fare
+            </button>
+            <button
+              *ngIf="editingTaskId !== task.i"
+              (click)="changeStato(task.i, 'completata')"
+              class="btn-completa"
+            >
+              Completa
+            </button>
+            <button
+              *ngIf="editingTaskId !== task.i"
+              (click)="onDelete(task.i)"
+              class="btn-delete"
+            >
+              Elimina
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Completate -->
+    <div class="task-column">
+      <h2>Completate</h2>
+      <div class="task-list">
+        <div
+          *ngIf="getTasksByStato('completata').length === 0"
+          class="empty-message"
+        >
+          Nessuna attività completata
+        </div>
+
+        <div
+          *ngFor="let task of getTasksByStato('completata')"
+          class="task-item completed"
+          [ngClass]="getPrioritaClass(task.priorita)"
+        >
+          <div class="task-content">
+            <div class="task-info">
+              <h3>{{ task.t }}</h3>
+              <p>{{ task.d }}</p>
+              <span class="priorita-badge">Priorità: {{ task.priorita }}</span>
+            </div>
+          </div>
+
+          <div class="task-actions">
+            <button
+              (click)="changeStato(task.i, 'in-corso')"
+              class="btn-in-corso"
+            >
+              Riporta In Corso
+            </button>
+            <button (click)="onDelete(task.i)" class="btn-delete">
+              Elimina
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
